@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sentinel / MAP — Case Records + Email Tracker</title>
+<style>
+:root{--paper:#F5F1E8;--panel:#FBF8F0;--card:#fff;--ink:#1C1C1C;--muted:#6B6B66;--line:#D8D3C3;--green:#3D5C2A;--green-bg:#D9E4C6;--yellow:#8B6914;--yellow-bg:#EFE2BF;--red:#7A1F1F;--red-bg:#F2DBD5;--blue:#1E3A5F;--blue-bg:#D7DDE8;--orange:#A8521A;--orange-bg:#F3DFCB;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,sans-serif;font-size:14px}.topbar{background:var(--ink);color:var(--paper);padding:12px 28px;display:flex;justify-content:space-between;align-items:center}.brand{font-size:20px;font-weight:700}.brand em{color:#d18b55}.small{font-size:11px;color:var(--muted);font-family:var(--mono)}.topbar .small{color:#bbb}nav{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:0 28px;background:var(--paper);position:sticky;top:0;z-index:3}.tab{border:0;background:transparent;padding:15px 18px;text-transform:uppercase;font-size:12px;letter-spacing:.06em;color:var(--muted);cursor:pointer}.tab.active{color:var(--ink);border-bottom:2px solid var(--ink)}main{max-width:1420px;margin:auto;padding:28px}.view{display:none}.view.active{display:block}.page-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;margin-bottom:22px;flex-wrap:wrap}.eyebrow{text-transform:uppercase;font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.14em}.title{font-size:36px;margin:4px 0;font-family:Georgia,serif;font-weight:400}.subtitle{color:var(--muted);max-width:780px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:var(--panel);margin:20px 0}.metric{padding:18px 20px;border-right:1px solid var(--line)}.metric.clickableRow{cursor:pointer;transition:background .12s}.metric.clickableRow:hover{background:#f3eee2}.metric:last-child{border-right:0}.metric .label{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--muted);letter-spacing:.12em}.metric .value{font-family:Georgia,serif;font-size:34px;margin:8px 0}.metric .sub{font-family:var(--mono);font-size:11px;color:var(--muted)}.panel{background:var(--card);border:1px solid var(--line);margin:16px 0}.panel-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.panel-body{padding:18px}.tableWrap{overflow:auto}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.input,select,textarea{border:1px solid var(--line);background:#fff;padding:9px 11px;min-height:36px}.input{min-width:260px}.btn{border:1px solid var(--line);background:#fff;padding:9px 13px;cursor:pointer}.btn:hover{background:#eee8dc}.btn-primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}.btn-danger{background:var(--red);color:white;border-color:var(--red)}.btn-success{background:var(--green);color:white;border-color:var(--green)}.btn-sm{font-size:11px;padding:5px 8px}.chips{display:flex;gap:5px;flex-wrap:wrap}.chipBtn{border:1px solid var(--line);background:#fff;padding:7px 11px;font-family:var(--mono);font-size:11px;text-transform:uppercase;cursor:pointer}.chipBtn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #e7e2d5;padding:11px 12px;text-align:left;vertical-align:middle}th{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;background:var(--panel)}tbody tr:hover{background:#f3eee2}.clickableRow{cursor:pointer}.badge{display:inline-block;padding:3px 8px;font-family:var(--mono);font-size:10px;text-transform:uppercase;white-space:nowrap}.green{background:var(--green-bg);color:var(--green)}.yellow{background:var(--yellow-bg);color:var(--yellow)}.red{background:var(--red-bg);color:var(--red)}.blue{background:var(--blue-bg);color:var(--blue)}.orange{background:var(--orange-bg);color:var(--orange)}.muted{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.productCard{border:1px solid var(--line);padding:12px;background:#fff}.productCard.selected{outline:2px solid var(--ink)}.queueItem{border:1px solid var(--line);padding:10px 12px;background:var(--panel);display:flex;justify-content:space-between;gap:10px;margin:6px 0}.detailGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.detailBox{border:1px solid var(--line);background:var(--panel);padding:12px}.warning{border:1px solid var(--red);background:var(--red-bg);color:var(--red);padding:12px;margin:12px 0}.sectionTitle{font-family:Georgia,serif;font-size:20px;margin:18px 0 10px}.contactGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:12px}.contactBox{border:1px solid var(--line);background:var(--panel);padding:12px}.contactBox textarea{width:100%;height:125px;margin-top:8px}.contactActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.phoneRow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px}.timeline{border-left:2px solid var(--line);padding-left:14px}.timeline div{margin:0 0 12px}.recordTable td{font-size:12px}.caseOverlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.25);z-index:19;display:none}.caseOverlay.active{display:block}.caseDrawer{position:fixed;right:0;top:0;width:min(780px,96vw);height:100vh;background:var(--card);border-left:1px solid var(--line);box-shadow:-12px 0 30px rgba(0,0,0,.18);z-index:20;display:none;overflow:auto}.caseDrawer.active{display:block}.drawerHead{position:sticky;top:0;background:var(--ink);color:var(--paper);padding:14px 18px;display:flex;justify-content:space-between;gap:10px;align-items:center;z-index:21}.drawerBody{padding:18px}.closeBtn{background:#fff;border:0;padding:8px 12px;cursor:pointer}@media(max-width:850px){.metrics{grid-template-columns:1fr 1fr}main{padding:16px}.input{width:100%;min-width:0}table{min-width:1200px}}@media(max-width:560px){.metrics{grid-template-columns:1fr}.metric{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="topbar"><div><div class="brand">Sentinel/<em>MAP</em></div><div class="small">Case Records · Contact Details · Email Tracker</div></div><div class="small" id="clock">—</div></div>
+<nav>
+<button class="tab active" data-tab="overview">Overview</button>
+<button class="tab" data-tab="productscan">Product Scan</button>
+<button class="tab" data-tab="cases">Cases</button>
+<button class="tab" data-tab="contacts">Contact Details</button>
+<button class="tab" data-tab="api">Data / API</button>
+</nav>
+<main>
+<section class="view active" id="view-overview">
+<div class="page-head"><div><div class="eyebrow">Dashboard</div><h1 class="title">MAP enforcement overview</h1><div class="subtitle">Open a case to see all contact records, email templates, sent email history, seller replies, and phone calls.</div></div><button class="btn btn-primary" onclick="showTab('productscan')">Run Product Scan</button></div>
+<div class="metrics" id="metrics"></div>
+<div class="panel"><div class="panel-head"><strong>Open cases needing attention</strong><span class="small">Click a case row in Cases to open full records</span></div><div class="panel-body tableWrap"><table><thead><tr><th>Case</th><th>Seller</th><th>Product</th><th>Contact Stage</th><th>Reply</th><th>Days Open</th><th>SLA</th><th>Status</th></tr></thead><tbody id="overviewCases"></tbody></table></div></div>
+</section>
+<section class="view" id="view-productscan">
+<div class="page-head"><div><div class="eyebrow">Product Scan</div><h1 class="title">Catalog driven scan</h1><div class="subtitle">Upload CSV, quick scan by title/SKU/item number, or select multiple products and approve violations into cases.</div></div></div>
+<div class="panel"><div class="panel-head"><strong>1. Catalog File Upload</strong><span class="small">Upload CSV, Excel, TXT, PDF, or other catalog/export file. MAP comes only from catalog.</span></div><div class="panel-body row"><input type="file" class="input" onchange="handleCsv(event)"><button class="btn" onclick="loadSampleCatalog()">Load Sample Catalog</button><span class="small" id="catalogStatus">Sample catalog loaded by default. CSV files are parsed in this demo. Other formats are accepted for future backend processing.</span></div></div>
+<div class="panel"><div class="panel-head"><strong>2. Quick Product Scan</strong><span class="small">Scan one item by title, item number, SKU, or UPC</span></div><div class="panel-body"><div class="row"><input class="input" id="quickScanInput" placeholder="Enter item name, title, item number, SKU, or UPC"><button class="btn btn-primary" onclick="quickScanProduct()">Find & Scan Product</button><button class="btn" onclick="addQuickProductToQueue()">Add to Queue</button></div><div class="small" id="quickScanStatus" style="margin-top:10px">This searches the uploaded catalog first.</div></div></div>
+<div class="panel"><div class="panel-head"><strong>3. Product Selection Dropdown</strong><span class="small">Products are hidden until selected from the dropdown</span></div><div class="panel-body"><div class="row"><input class="input" id="productSearch" oninput="renderProducts()" placeholder="Type to narrow dropdown by title, SKU, item number, or UPC"><select id="productDropdown" class="input" onchange="selectDropdownProduct()"><option value="">Select a product from catalog</option></select><button class="btn" onclick="addDropdownProductToQueue()">Add Selected Product</button><button class="btn" onclick="selectAllVisibleProducts()">Add Matching Products</button><button class="btn" onclick="clearSelectedProducts()">Clear selected</button></div><div class="small" id="productDropdownStatus" style="margin-top:10px">After upload, products are available in the dropdown. They are not displayed as cards.</div></div></div>
+<div class="panel"><div class="panel-head"><strong>4. Selected Products Queue</strong><span class="small" id="selectedCount">0 selected</span></div><div class="panel-body" id="selectedQueue"></div></div>
+<div class="panel"><div class="panel-head"><strong>5. Scan Mode</strong><span class="small">Prioritize best sellers, high margin products, and SKUs with previous violations</span></div><div class="panel-body"><div class="row"><select id="scanMode" class="input" onchange="updateScanModeHelp();previewScanBatch()"><option value="top10" selected>Top 10 Priority Items</option><option value="best_selling">Best Selling Items</option><option value="top5">Top 5 Priority Items</option><option value="top50">Top 50 Priority Items</option><option value="top100">Top 100 Priority Items</option><option value="manual">Manual Selection Queue</option><option value="custom">Custom Count</option><option value="all">All Products (slow)</option></select><input class="input" id="customScanCount" type="number" min="1" value="50" style="max-width:160px" placeholder="Custom count"><button class="btn" onclick="previewScanBatch()">Preview Batch</button></div><div class="small" id="scanModeHelp" style="margin-top:10px">Default is Top 10 Priority Items. Manual Selection scans only products added to the queue. Best Selling uses the catalog best seller flag and units sold.</div><div id="scanBatchPreview" class="small" style="margin-top:10px"></div></div></div>
+<div class="panel"><div class="panel-head"><strong>6. Run Scan</strong><div class="row"><label class="small">Group By</label><select id="scanGroupBy" class="input" onchange="renderScanResults()" style="min-width:170px"><option value="seller" selected>Seller</option><option value="item">Item</option><option value="all">All Details</option></select><button class="btn btn-primary" onclick="runScan()">Run Scan</button><button class="btn" onclick="selectAllViolations()">Select all violations</button><button class="btn btn-success" onclick="approveSelectedResults('batch')">Approve selected</button><button class="btn btn-danger" onclick="rejectSelectedResults()">Reject selected</button></div></div><div class="panel-body"><div id="scanSummary" class="small">No scan run yet.</div></div><div class="panel-body tableWrap"><table><thead><tr><th>Select</th><th>Product / Group</th><th>SKU</th><th>Source</th><th>Seller</th><th>Listing</th><th>Found</th><th>MAP</th><th>Diff</th><th>Status</th><th>Actions</th></tr></thead><tbody id="scanResults"></tbody></table></div></div>
+</section>
+<section class="view" id="view-cases">
+<div class="page-head"><div><div class="eyebrow">Cases</div><h1 class="title">Case ledger</h1><div class="subtitle">Rows and Open buttons both open the full case record. Each case contains contacts, templates, emails sent, seller replies, and phone calls.</div></div><button class="btn btn-primary" onclick="runPricingRecheck()">Run Pricing Recheck</button></div>
+<div class="panel"><div class="panel-head"><div class="chips" id="caseFilters"><button class="chipBtn active" data-f="all">All</button><button class="chipBtn" data-f="open">Open Cases</button><button class="chipBtn" data-f="resolved">Resolved</button><button class="chipBtn" data-f="repeat">Repeat Offenders</button></div><span class="small" id="caseCaption">Showing all cases.</span></div><div class="panel-body tableWrap"><table><thead><tr><th>Case</th><th>Seller</th><th>Seller Contact</th><th>Product</th><th>Price</th><th>MAP</th><th>Contact Stage</th><th>Emails</th><th>Calls</th><th>Last Email</th><th>Reply Status</th><th>Days Open</th><th>SLA</th><th>Status</th><th>Actions</th></tr></thead><tbody id="casesTable"></tbody></table></div></div>
+</section>
+<section class="view" id="view-contacts">
+<div class="page-head"><div><div class="eyebrow">Contacts</div><h1 class="title">Seller contact details</h1><div class="subtitle">Review all seller contact details discovered during scans or added through approved cases. Use this tab before sending MAP outreach emails.</div></div><button class="btn btn-primary" onclick="showTab('productscan')">Run Product Scan</button></div>
+<div class="panel"><div class="panel-head"><strong>Seller contact directory</strong><span class="small">Email and phone are best-effort. Verify before outreach.</span></div><div class="panel-body row"><input class="input" id="contactSearch" oninput="renderContactDetails()" placeholder="Search seller, email, phone, product, or case"><select id="contactFilter" class="input" onchange="renderContactDetails()"><option value="all">All sellers</option><option value="found">Email or phone found</option><option value="missing">Missing contact info</option><option value="email">Email found</option><option value="phone">Phone found</option></select></div><div class="panel-body tableWrap"><table><thead><tr><th>Seller</th><th>Email</th><th>Phone</th><th>Contact Page</th><th>Source</th><th>Cases</th><th>Products</th><th>Status</th><th>Actions</th></tr></thead><tbody id="contactDetailsTable"></tbody></table></div></div>
+</section>
+<section class="view" id="view-api">
+<div class="page-head"><div><div class="eyebrow">Engineering</div><h1 class="title">Data / API placeholders</h1><div class="subtitle">Use backend endpoints later for real scraping, sending emails, and reading replies.</div></div></div>
+<div class="panel"><div class="panel-head"><strong>API placeholders</strong></div><div class="panel-body"><pre>POST /api/outreach/send
+GET  /api/outreach/replies/:caseId
+POST /api/scans/google
+POST /api/scans/amazon
+POST /api/scans/ebay
+POST /api/scans/walmart</pre></div></div>
+</section>
+</main>
+<div id="caseOverlay" class="caseOverlay" onclick="closeCaseDrawer()"></div>
+<div class="caseDrawer" id="caseDrawer"><div class="drawerHead"><div><strong id="drawerTitle">Case Detail</strong><div class="small" id="drawerSubtitle"></div></div><button class="closeBtn" onclick="closeCaseDrawer()">Close</button></div><div class="drawerBody" id="caseDetail"></div></div>
+<script>
+const today=new Date('2026-04-28T09:00:00');
+let products=[];let selectedSkus=new Set();let scanResults=[];let selectedResults=new Set();let currentCaseFilter='all';let activeCaseId=null;
+let cases=[];
+function seedProducts(){products=[{title:'Visco-GEL Bunion Guard',sku:'1316',item:'VG-BG',upc:'092437149841',brand:'PediFix',map:9.90},{title:'Arch Support Bandages',sku:'6000-21',item:'ASB-M',upc:'092437108824',brand:'PediFix',map:18.00},{title:'Heel-So-Smooth Heel Sleeves',sku:'608',item:'HSS-V',upc:'092437843985',brand:'PediFix',map:23.40},{title:'Plantar Fasciitis Arch Support Sleeve',sku:'1450-S/M',item:'PF-SM',upc:'092437353712',brand:'PediFix',map:27.90}]}
+function showTab(tab){closeCaseDrawer();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById('view-'+tab).classList.add('active');if(tab==='overview')renderOverview();if(tab==='cases')renderCases();if(tab==='contacts')renderContactDetails();if(tab==='productscan')renderProducts()}document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function money(v){return '$'+Number(v||0).toFixed(2)}function dateDiffDays(a,b=today){return Math.floor((b-new Date(a+'T00:00:00'))/(1000*60*60*24))}function escapeHtml(str){return String(str||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}function badge(text){let cls='blue';if(['Resolved','On Track','Compliant','Email Sent','Phone Called','Approved'].includes(text))cls='green';if(['Due Soon','Needs Review','Open','Draft','No Email Sent','1st Email Sent','No Reply'].includes(text))cls='yellow';if(['Breached','MAP Violation','Escalation Needed','3rd Email Sent','Rejected','Disputed'].includes(text))cls='red';if(['2nd Email Sent','Repeat','Fix Claimed','Replied'].includes(text))cls='orange';return `<span class="badge ${cls}">${text}</span>`}
+function getSellerEmail(c){return c.sellerEmail || (c.sellerEmails&&c.sellerEmails[0]) || (c.violations&&c.violations.find(v=>v.sellerEmail)?.sellerEmail) || ''}function getSellerPhone(c){return c.sellerPhone || (c.sellerPhones&&c.sellerPhones[0]) || (c.violations&&c.violations.find(v=>v.sellerPhone)?.sellerPhone) || ''}function getSellerContactUrl(c){return c.contactUrl || (c.violations&&c.violations.find(v=>v.contactUrl)?.contactUrl) || c.sellerUrl || ''}function renderSellerContact(c){const email=getSellerEmail(c);const phone=getSellerPhone(c);if(!email&&!phone)return '<span class="small">Not found</span>';return `<div>${email?`<a href="mailto:${email}" onclick="event.stopPropagation()">${escapeHtml(email)}</a>`:'<span class="small">No email</span>'}</div><div>${phone?`<a href="tel:${phone.replace(/[^0-9+]/g,'')}" onclick="event.stopPropagation()">${escapeHtml(phone)}</a>`:'<span class="small">No phone</span>'}</div>`}
+
+function renderSellerContactPanel(c){
+  const email=getSellerEmail(c);
+  const phone=getSellerPhone(c);
+  const contactUrl=getSellerContactUrl(c);
+  const source=c.contactSource || (contactUrl ? 'Seller website / contact page' : 'Not found');
+  return `<div class="panel" style="margin-top:16px">
+    <div class="panel-head"><strong>Seller Contact Details</strong><span class="small">Best-effort contact discovery</span></div>
+    <div class="panel-body">
+      <div class="detailGrid">
+        <div class="detailBox"><strong>Email</strong><br>${email?`<a href="mailto:${email}">${escapeHtml(email)}</a>`:'Not found'}</div>
+        <div class="detailBox"><strong>Phone</strong><br>${phone?`<a href="tel:${phone.replace(/[^0-9+]/g,'')}">${escapeHtml(phone)}</a>`:'Not found'}</div>
+        <div class="detailBox"><strong>Contact Page</strong><br>${contactUrl?`<a href="${contactUrl}" target="_blank">Open contact page</a>`:'Not found'}</div>
+        <div class="detailBox"><strong>Source</strong><br>${escapeHtml(source)}</div>
+      </div>
+      <div class="small" style="margin-top:10px">If email or phone is not found, use the contact page link or add the details manually in the contact notes.</div>
+    </div>
+  </div>`;
+}
+
+function isResolved(c){return c.status==='resolved'}function isRepeat(c){return (c.repeatCount||0)>=2}function updateCaseSlaStatuses(){cases.forEach(c=>{c.daysOpen=dateDiffDays(c.createdAt);c.slaDueDate=new Date(new Date(c.createdAt+'T00:00:00').getTime()+5*86400000).toISOString().slice(0,10);if(c.status==='resolved'){c.slaStatus='Resolved';c.escalationStatus='None'}else if(c.daysOpen<=3){c.slaStatus='On Track';c.escalationStatus='None'}else if(c.daysOpen<=5){c.slaStatus='Due Soon';c.escalationStatus='None'}else{c.slaStatus='Breached';c.escalationStatus='Escalation Needed'}})}
+function ensureContactSteps(c){if(!c.contactSteps){c.contactSteps=[1,2,3].map(n=>({step:n,emailSent:false,emailSubject:`MAP Policy Notice ${n} - ${c.productTitle}`,emailBody:n===1?`Hello,\n\nWe noticed your listing for ${c.productTitle} appears to be advertised below MAP. Please review and update the listing price to comply with the vendor MAP policy.\n\nThank you.`:n===2?`Hello,\n\nThis is our second notice regarding your listing for ${c.productTitle}. The listing still appears below MAP. Please correct the advertised price as soon as possible.\n\nThank you.`:`Hello,\n\nThis is our final notice regarding your listing for ${c.productTitle}. If the advertised price is not corrected, this case may be escalated for further enforcement review.\n\nThank you.`,phoneCalled:false,phoneOutcome:'Not called',note:'',sentAt:null,phoneAt:null}))}if(!c.emailRecords)c.emailRecords=[];if(!c.replyRecords)c.replyRecords=[];if(!c.timeline)c.timeline=[]}
+function getEmailCount(c){ensureContactSteps(c);return c.contactSteps.filter(s=>s.emailSent).length}function getPhoneCount(c){ensureContactSteps(c);return c.contactSteps.filter(s=>s.phoneCalled).length}function getContactStage(c){ensureContactSteps(c);const sent=getEmailCount(c);if(c.status==='resolved')return 'Resolved';if(sent>=3)return '3rd Email Sent';if(sent===2)return '2nd Email Sent';if(sent===1)return '1st Email Sent';return 'No Email Sent'}function getLastEmailSummary(c){ensureContactSteps(c);const last=c.emailRecords[c.emailRecords.length-1];return last?`Contact ${last.step}<br><span class="small">${last.sentAt}</span>`:'—'}function getReplySummary(c){ensureContactSteps(c);const last=c.replyRecords[c.replyRecords.length-1];if(!last)return badge('No Reply');if(last.type==='Seller says price fixed')return badge('Fix Claimed');if(last.type==='Seller disputes violation')return badge('Disputed');if(last.type==='Seller replied')return badge('Replied');return badge('No Reply')}
+function renderMetrics(){
+  updateCaseSlaStatuses();
+
+  const open = cases.filter(c => !isResolved(c));
+  const breached = open.filter(c => c.slaStatus === 'Breached').length;
+  const pending = scanResults.filter(r =>
+    r.status === 'MAP Violation' &&
+    !r.approved &&
+    !r.rejected
+  ).length;
+  const resolved = cases.filter(isResolved).length;
+  const repeat = cases.filter(isRepeat).length;
+
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric clickableRow" onclick="goToCases('open')">
+      <div class="label">Open Cases</div>
+      <div class="value">${open.length}</div>
+      <div class="sub">${breached} past SLA</div>
+    </div>
+
+    <div class="metric clickableRow" onclick="goToPendingReview()">
+      <div class="label">Pending Review</div>
+      <div class="value">${pending}</div>
+      <div class="sub">Listings waiting for approval</div>
+    </div>
+
+    <div class="metric clickableRow" onclick="goToCases('resolved')">
+      <div class="label">Resolved Cases</div>
+      <div class="value">${resolved}</div>
+      <div class="sub">Fixed or compliant</div>
+    </div>
+
+    <div class="metric clickableRow" onclick="goToCases('repeat')">
+      <div class="label">Repeat Offenders</div>
+      <div class="value">${repeat}</div>
+      <div class="sub">Sellers with multiple violations</div>
+    </div>
+  `;
+}
+function renderOverview(){
+  renderMetrics();
+  updateCaseSlaStatuses();
+
+  const openCases = cases.filter(c => !isResolved(c));
+  document.getElementById('overviewCases').innerHTML = openCases.map(c => `
+    <tr class="clickableRow" onclick="showCaseDetail('${c.id}')">
+      <td><strong>${c.id}</strong></td>
+      <td>
+        <a href="${c.sellerUrl}" target="_blank" onclick="event.stopPropagation()">${c.seller}</a>
+        ${isRepeat(c) ? badge('Repeat') : ''}
+      </td>
+      <td>${c.productTitle}</td>
+      <td>${badge(getContactStage(c))}</td>
+      <td>${getReplySummary(c)}</td>
+      <td>${c.daysOpen}</td>
+      <td>${badge(c.slaStatus)}</td>
+      <td>${badge(c.status === 'resolved' ? 'Resolved' : 'Open')}</td>
+    </tr>
+  `).join('');
+}
+
+function buildSellerContactDirectory(){
+  const directory = {};
+  cases.forEach(c => {
+    const seller = c.seller || 'Unknown seller';
+    const key = seller.toLowerCase();
+    if(!directory[key]){
+      directory[key] = {
+        seller,
+        sellerUrl: c.sellerUrl || '',
+        email: getSellerEmail(c),
+        phone: getSellerPhone(c),
+        contactUrl: getSellerContactUrl(c),
+        contactSource: c.contactSource || 'not found',
+        caseIds: new Set(),
+        products: new Set(),
+        statuses: new Set(),
+        cases: []
+      };
+    }
+    const entry = directory[key];
+    if(!entry.email && getSellerEmail(c)) entry.email = getSellerEmail(c);
+    if(!entry.phone && getSellerPhone(c)) entry.phone = getSellerPhone(c);
+    if((!entry.contactUrl || entry.contactUrl === entry.sellerUrl) && getSellerContactUrl(c)) entry.contactUrl = getSellerContactUrl(c);
+    if((!entry.contactSource || entry.contactSource === 'not found') && c.contactSource) entry.contactSource = c.contactSource;
+    entry.caseIds.add(c.id);
+    entry.statuses.add(c.status === 'resolved' ? 'Resolved' : 'Open');
+    entry.cases.push(c);
+    if(c.violations && c.violations.length){
+      c.violations.forEach(v => entry.products.add(`${v.productTitle || c.productTitle} (${v.sku || c.sku || 'No SKU'})`));
+    }else{
+      entry.products.add(`${c.productTitle || 'Product'} (${c.sku || 'No SKU'})`);
+    }
+  });
+  return Object.values(directory).sort((a,b)=>a.seller.localeCompare(b.seller));
+}
+
+function renderContactDetails(){
+  const tbody = document.getElementById('contactDetailsTable');
+  if(!tbody) return;
+  const q = (document.getElementById('contactSearch')?.value || '').toLowerCase();
+  const filter = document.getElementById('contactFilter')?.value || 'all';
+  let rows = buildSellerContactDirectory();
+  rows = rows.filter(r => {
+    const haystack = [r.seller, r.email, r.phone, r.contactUrl, r.contactSource, [...r.caseIds].join(' '), [...r.products].join(' ')].join(' ').toLowerCase();
+    if(q && !haystack.includes(q)) return false;
+    const hasEmail = !!r.email;
+    const hasPhone = !!r.phone;
+    if(filter === 'found') return hasEmail || hasPhone;
+    if(filter === 'missing') return !hasEmail && !hasPhone;
+    if(filter === 'email') return hasEmail;
+    if(filter === 'phone') return hasPhone;
+    return true;
+  });
+  tbody.innerHTML = rows.map(r => {
+    const firstCase = r.cases[0];
+    const productList = [...r.products];
+    const productPreview = productList.slice(0,3).map(p=>`<div>${escapeHtml(p)}</div>`).join('') + (productList.length>3?`<div class="small">+ ${productList.length-3} more</div>`:'');
+    const statusText = [...r.statuses].join(', ') || 'Open';
+    return `<tr>
+      <td><strong>${escapeHtml(r.seller)}</strong><br>${r.sellerUrl?`<a href="${r.sellerUrl}" target="_blank" onclick="event.stopPropagation()">Open seller site</a>`:''}</td>
+      <td>${r.email?`<a href="mailto:${r.email}">${escapeHtml(r.email)}</a>`:'<span class="small">Not found</span>'}</td>
+      <td>${r.phone?`<a href="tel:${r.phone.replace(/[^0-9+]/g,'')}">${escapeHtml(r.phone)}</a>`:'<span class="small">Not found</span>'}</td>
+      <td>${r.contactUrl?`<a href="${r.contactUrl}" target="_blank">Open contact page</a>`:'<span class="small">Not found</span>'}</td>
+      <td>${escapeHtml(r.contactSource || 'not found')}</td>
+      <td>${[...r.caseIds].map(id=>`<button class="btn btn-sm" onclick="showCaseDetail('${id}')">${id}</button>`).join(' ')}</td>
+      <td>${productPreview || '<span class="small">No products</span>'}</td>
+      <td>${badge(statusText.includes('Open')?'Open':'Resolved')}</td>
+      <td>${r.email?`<button class="btn btn-sm btn-primary" onclick="window.location.href='mailto:${r.email}'">Email</button>`:''} ${firstCase?`<button class="btn btn-sm" onclick="showCaseDetail('${firstCase.id}')">Open Case</button>`:''}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9">No seller contact details yet. Approve scan results into cases first.</td></tr>';
+}
+
+function renderCases(){
+  updateCaseSlaStatuses();
+
+  const captions = {
+    all: 'Showing ALL available cases: Open Cases + Resolved Cases + Repeat Offenders.',
+    open: 'Showing active unresolved cases only.',
+    resolved: 'Showing resolved cases only.',
+    repeat: 'Showing repeat offender cases, open or resolved.'
+  };
+
+  document.getElementById('caseCaption').textContent = captions[currentCaseFilter];
+
+  document.querySelectorAll('#caseFilters .chipBtn').forEach(b =>
+    b.classList.toggle('active', b.dataset.f === currentCaseFilter)
+  );
+
+  let list = [];
+
+  if (currentCaseFilter === 'all') {
+    list = cases;
+  }
+
+  if (currentCaseFilter === 'open') {
+    list = cases.filter(c => !isResolved(c));
+  }
+
+  if (currentCaseFilter === 'resolved') {
+    list = cases.filter(isResolved);
+  }
+
+  if (currentCaseFilter === 'repeat') {
+    list = cases.filter(isRepeat);
+  }
+
+  document.getElementById('casesTable').innerHTML = list.map(c => {
+    let typeLabel = '';
+
+    if (isResolved(c) && isRepeat(c)) {
+      typeLabel = badge('Resolved') + ' ' + badge('Repeat');
+    } else if (isResolved(c)) {
+      typeLabel = badge('Resolved');
+    } else if (isRepeat(c)) {
+      typeLabel = badge('Open') + ' ' + badge('Repeat');
+    } else {
+      typeLabel = badge('Open');
+    }
+
+    return `<tr class="clickableRow" onclick="showCaseDetail('${c.id}')">
+      <td><strong>${c.id}</strong></td>
+      <td>
+        <a href="${c.sellerUrl}" target="_blank" onclick="event.stopPropagation()">${c.seller}</a>
+        ${isRepeat(c) ? badge('Repeat') : ''}
+      </td>
+      <td>${renderSellerContact(c)}</td>
+      <td>${c.productTitle}<div class="small">${c.sku}</div></td>
+      <td>${money(c.foundPrice)}</td>
+      <td>${money(c.mapPrice)}</td>
+      <td>${badge(getContactStage(c))}</td>
+      <td>${getEmailCount(c)}/3</td>
+      <td>${getPhoneCount(c)}/3</td>
+      <td>${getLastEmailSummary(c)}</td>
+      <td>${getReplySummary(c)}</td>
+      <td>${c.daysOpen}</td>
+      <td>${badge(c.slaStatus)}</td>
+      <td>${typeLabel}</td>
+      <td>
+        <button class="btn btn-sm btn-primary" onclick="event.stopPropagation();showCaseDetail('${c.id}')">Open</button>
+        <button class="btn btn-sm" onclick="event.stopPropagation();markResolved('${c.id}')">Resolve</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="15">No cases.</td></tr>';
+
+  renderMetrics();
+}document.querySelectorAll('#caseFilters .chipBtn').forEach(b=>b.onclick=()=>{currentCaseFilter=b.dataset.f;renderCases()});
+function showCaseDetail(id){const c=cases.find(x=>x.id===id);if(!c){alert('Case not found');return}activeCaseId=id;ensureContactSteps(c);updateCaseSlaStatuses();document.getElementById('drawerTitle').textContent=`${c.id} · ${c.seller}`;document.getElementById('drawerSubtitle').textContent=`${c.productTitle} · ${c.sku}`;document.getElementById('caseDrawer').classList.add('active');document.getElementById('caseOverlay').classList.add('active');const breach=c.slaStatus==='Breached'?`<div class="warning">This case is past the 5-day SLA and needs escalation.</div>`:'';document.getElementById('caseDetail').innerHTML=`${breach}<div class="detailGrid"><div class="detailBox"><strong>Created</strong><br>${c.createdAt}</div><div class="detailBox"><strong>Days Open</strong><br>${c.daysOpen}</div><div class="detailBox"><strong>SLA Due</strong><br>${c.slaDueDate}</div><div class="detailBox"><strong>Contact Stage</strong><br>${badge(getContactStage(c))}</div><div class="detailBox"><strong>Reply Status</strong><br>${getReplySummary(c)}</div><div class="detailBox"><strong>Seller Email</strong><br>${getSellerEmail(c)?`<a href="mailto:${getSellerEmail(c)}">${escapeHtml(getSellerEmail(c))}</a>`:'Not found'}</div><div class="detailBox"><strong>Seller Phone</strong><br>${getSellerPhone(c)?`<a href="tel:${getSellerPhone(c).replace(/[^0-9+]/g,'')}">${escapeHtml(getSellerPhone(c))}</a>`:'Not found'}</div><div class="detailBox"><strong>Contact Source</strong><br>${c.contactSource||'Best effort'}${getSellerContactUrl(c)?`<br><a href="${getSellerContactUrl(c)}" target="_blank">Open contact page</a>`:''}</div></div>${renderSellerContactPanel(c)}<div class="sectionTitle">Contact Tracker + Email Templates</div><div class="small" style="margin-bottom:10px">Each contact has its own editable email template, sent status, phone-call checkbox, and phone outcome.</div><div class="contactGrid">${renderContactSteps(c)}</div><div class="sectionTitle">Email & Reply Records</div><div class="small" style="margin-bottom:10px">Every sent email and seller reply is recorded here.</div><div class="tableWrap">${renderEmailReplyRecords(c)}</div><div class="sectionTitle">Timeline</div><div class="timeline">${c.timeline.map(t=>`<div><strong>${t.type}</strong><br><span class="small">${t.at} · ${escapeHtml(t.note)}</span></div>`).join('')}</div>`}function closeCaseDrawer(){document.getElementById('caseDrawer').classList.remove('active');document.getElementById('caseOverlay').classList.remove('active')}function renderContactSteps(c){ensureContactSteps(c);return c.contactSteps.map(s=>`<div class="contactBox"><strong>Contact ${s.step}</strong> ${s.emailSent?badge('Email Sent'):badge('Draft')} ${s.phoneCalled?badge('Phone Called'):''}<div class="small" style="margin-top:6px">${s.sentAt?'Email sent '+s.sentAt:'Email not sent yet'} · ${s.phoneAt?'Phone call '+s.phoneAt:s.phoneOutcome}</div><label class="small">Subject</label><input class="input" id="subject-${c.id}-${s.step}" value="${escapeHtml(s.emailSubject)}" style="width:100%;min-width:0;margin-top:4px"><label class="small" style="display:block;margin-top:8px">Email Template</label><textarea class="input" id="body-${c.id}-${s.step}">${escapeHtml(s.emailBody)}</textarea><div class="phoneRow"><input type="checkbox" id="phone-${c.id}-${s.step}" ${s.phoneCalled?'checked':''}> <label for="phone-${c.id}-${s.step}">Phone call made for Contact ${s.step}</label></div><select id="phoneOutcome-${c.id}-${s.step}" style="width:100%;margin-top:8px">${['Not called','No answer','Left voicemail','Reached staff','Reached decision maker','Invalid phone','Seller promised to fix'].map(o=>`<option ${s.phoneOutcome===o?'selected':''}>${o}</option>`).join('')}</select><label class="small" style="display:block;margin-top:8px">Contact Notes</label><textarea class="input" id="note-${c.id}-${s.step}" placeholder="Add notes after this contact...">${escapeHtml(s.note || '')}</textarea><div class="contactActions"><button class="btn btn-sm" onclick="saveContactTemplate('${c.id}',${s.step})">Save Template</button><button class="btn btn-sm btn-primary" onclick="markEmailSent('${c.id}',${s.step})">Send / Mark Sent</button><button class="btn btn-sm" onclick="markPhoneCall('${c.id}',${s.step})">Save Phone Call</button></div></div>`).join('')}function renderEmailReplyRecords(c){ensureContactSteps(c);const emails=c.emailRecords.length?c.emailRecords.map(e=>`<tr><td>Email Sent</td><td>Contact ${e.step}</td><td>${e.sentAt}</td><td>${escapeHtml(e.subject)}</td><td>${escapeHtml(e.body).slice(0,180)}${e.body.length>180?'...':''}</td></tr>`).join(''):'<tr><td colspan="5">No emails sent yet.</td></tr>';const replies=c.replyRecords.length?c.replyRecords.map(r=>`<tr><td>Seller Reply</td><td>${r.type}</td><td>${r.at}</td><td>${escapeHtml(r.summary)}</td><td>${r.actionNeeded?badge(r.actionNeeded):''}</td></tr>`).join(''):'<tr><td colspan="5">No seller replies recorded yet.</td></tr>';return `<table class="recordTable"><thead><tr><th>Record</th><th>Step / Type</th><th>Date</th><th>Subject / Summary</th><th>Details</th></tr></thead><tbody>${emails}${replies}</tbody></table>`}
+function saveContactNote(caseId,step){const c=cases.find(x=>x.id===caseId);if(!c)return;ensureContactSteps(c);const s=c.contactSteps.find(x=>x.step===step);const noteEl=document.getElementById(`note-${caseId}-${step}`);if(s&&noteEl)s.note=noteEl.value}function saveContactTemplate(caseId,step){const c=cases.find(x=>x.id===caseId);ensureContactSteps(c);const s=c.contactSteps.find(x=>x.step===step);s.emailSubject=document.getElementById(`subject-${caseId}-${step}`).value;s.emailBody=document.getElementById(`body-${caseId}-${step}`).value;saveContactNote(caseId,step);c.timeline.push({type:`Contact ${step} template saved`,note:'Email template updated',at:today.toISOString().slice(0,10)});showCaseDetail(caseId);renderCases();renderOverview()}function markEmailSent(caseId,step){const c=cases.find(x=>x.id===caseId);ensureContactSteps(c);const s=c.contactSteps.find(x=>x.step===step);s.emailSubject=document.getElementById(`subject-${caseId}-${step}`).value;s.emailBody=document.getElementById(`body-${caseId}-${step}`).value;saveContactNote(caseId,step);s.emailSent=true;s.sentAt=today.toISOString().slice(0,10);c.lastActivityAt=s.sentAt;c.emailRecords.push({step,subject:s.emailSubject,body:s.emailBody,sentAt:s.sentAt,recipient:c.seller});c.timeline.push({type:`Contact ${step} email sent`,note:s.emailSubject,at:s.sentAt});showCaseDetail(caseId);renderCases();renderOverview()}function markPhoneCall(caseId,step){const c=cases.find(x=>x.id===caseId);ensureContactSteps(c);const s=c.contactSteps.find(x=>x.step===step);s.phoneCalled=document.getElementById(`phone-${caseId}-${step}`).checked;s.phoneOutcome=document.getElementById(`phoneOutcome-${caseId}-${step}`).value;saveContactNote(caseId,step);s.phoneAt=s.phoneCalled?today.toISOString().slice(0,10):null;c.lastActivityAt=today.toISOString().slice(0,10);c.timeline.push({type:`Contact ${step} phone call updated`,note:s.phoneOutcome,at:today.toISOString().slice(0,10)});showCaseDetail(caseId);renderCases();renderOverview()}function checkEmailReplies(caseId){const c=cases.find(x=>x.id===caseId);ensureContactSteps(c);const replies=['No reply','Seller replied','Seller says price fixed','Seller disputes violation'];const reply=replies[Math.floor(Math.random()*replies.length)];const at=today.toISOString().slice(0,10);const action=reply==='Seller says price fixed'?'Needs Recheck':reply==='Seller disputes violation'?'Review Needed':reply==='Seller replied'?'Respond':'None';c.replyRecords.push({type:reply,summary:reply==='No reply'?'No seller response found.':reply==='Seller replied'?'Seller responded to the notice.':reply==='Seller says price fixed'?'Seller claims the listing price has been corrected.':'Seller disputes the MAP violation.',actionNeeded:action,at});c.timeline.push({type:'Reply checked',note:reply,at});showCaseDetail(caseId);renderCases();renderOverview()}
+function markResolved(id){const c=cases.find(x=>x.id===id);if(c){c.status='resolved';c.lastActivityAt=today.toISOString().slice(0,10);c.timeline.push({type:'Case resolved',note:'Manually marked resolved',at:today.toISOString().slice(0,10)})}renderCases();renderContactDetails();renderOverview()}function runPricingRecheck(){let resolved=0,stillOpen=0,skipped=0;cases.filter(c=>c.status!=='resolved').forEach(c=>{ensureContactSteps(c);const contactCount=getEmailCount(c)+getPhoneCount(c);if(contactCount===0){c.timeline.push({type:'Pricing recheck skipped',note:'No contact attempted yet — recheck not run.',at:today.toISOString().slice(0,10)});skipped++;return}if(Math.random()>.55){c.status='resolved';c.foundPrice=c.mapPrice+1;c.timeline.push({type:'Pricing recheck run',note:'Price now compliant. Case resolved.',at:today.toISOString().slice(0,10)});resolved++}else{c.timeline.push({type:'Pricing recheck run',note:'Still below MAP. Case remains open.',at:today.toISOString().slice(0,10)});stillOpen++}});renderCases();renderOverview();alert(`Recheck complete · ${resolved} resolved · ${stillOpen} still violating${skipped?' · '+skipped+' skipped (no contact yet)':''}`)}
+function loadSampleCatalog(){seedProducts();document.getElementById('catalogStatus').textContent=`${products.length} sample products loaded.`;renderProducts()}function handleCsv(e){const file=e.target.files[0];if(!file)return;const fileName=(file.name||'').toLowerCase();const isCsv=fileName.endsWith('.csv')||file.type==='text/csv';if(!isCsv){document.getElementById('catalogStatus').textContent=`${file.name} uploaded. CSV files are parsed in this demo. Other formats are accepted for future backend processing.`;return}const reader=new FileReader();reader.onload=ev=>{const rows=ev.target.result.split(/\r?\n/).filter(Boolean).map(r=>r.split(','));const head=rows.shift().map(h=>h.trim().toLowerCase());products=rows.map(cols=>{const get=(names)=>{for(const n of names){const i=head.indexOf(n);if(i>=0)return cols[i]}return ''};return{title:get(['title','product name','product_name','name']),sku:get(['sku']),item:get(['item number','item','item_number']),upc:get(['upc']),brand:get(['brand']),map:parseFloat(get(['map','map price','map_price','minimum advertised price']))||0,units_sold:parseFloat(get(['units_sold','sales','sales_qty','qty_sold','order_qty','quantity_sold']))||0,margin:parseFloat(get(['margin','profit','gross_margin','unit_margin']))||0,has_violation_history:/^(1|true|yes|y|violation|violated)$/i.test(get(['has_violation_history','violation_history','previously_violated','repeat_violation'])),is_best_seller:/^(1|true|yes|y|best|best seller)$/i.test(get(['is_best_seller','best_seller','top_seller','priority']))}});document.getElementById('catalogStatus').textContent=`${products.length} products imported from CSV. Other file types are accepted for future backend processing.`;renderProducts()};reader.readAsText(file)}function renderProducts(){
+ const q=(document.getElementById('productSearch')?.value||'').toLowerCase();
+ const filtered=products.filter(p=>[p.title,p.sku,p.item,p.upc].join(' ').toLowerCase().includes(q));
+ const dropdown=document.getElementById('productDropdown');
+ if(dropdown){
+   const current=dropdown.value;
+   dropdown.innerHTML='<option value="">Select a product from catalog</option>'+filtered.map(p=>`<option value="${p.sku}">${p.title} | SKU: ${p.sku} | Item: ${p.item||'—'} | MAP: ${money(p.map)}</option>`).join('');
+   if(filtered.some(p=>p.sku===current)) dropdown.value=current;
+ }
+ const status=document.getElementById('productDropdownStatus');
+ if(status){status.textContent=`${filtered.length} matching products available in dropdown · ${selectedSkus.size} selected for scan.`;}
+ renderSelectedQueue();
+}function findProductByQuery(q){q=String(q||'').trim().toLowerCase();if(!q)return null;return products.find(p=>String(p.sku||'').toLowerCase()===q||String(p.item||'').toLowerCase()===q||String(p.upc||'').toLowerCase()===q)||products.find(p=>[p.title,p.sku,p.item,p.upc].join(' ').toLowerCase().includes(q))}function addQuickProductToQueue(){const p=findProductByQuery(document.getElementById('quickScanInput').value);const status=document.getElementById('quickScanStatus');if(!p){status.textContent='No matching product found in the uploaded catalog.';return}selectedSkus.add(p.sku);status.textContent=`Added to queue: ${p.title} (${p.sku}) · MAP ${money(p.map)}`;renderProducts()}function quickScanProduct(){const p=findProductByQuery(document.getElementById('quickScanInput').value);const status=document.getElementById('quickScanStatus');if(!p){status.textContent='No matching product found in the uploaded catalog.';return}selectedSkus.clear();selectedSkus.add(p.sku);status.textContent=`Scanning: ${p.title} (${p.sku})`;renderProducts();runScan()}function selectDropdownProduct(){
+ const sku=document.getElementById('productDropdown')?.value;
+ if(!sku)return;
+ selectedSkus.add(sku);
+ renderProducts();
+}
+function addDropdownProductToQueue(){
+ const sku=document.getElementById('productDropdown')?.value;
+ const status=document.getElementById('productDropdownStatus');
+ if(!sku){if(status)status.textContent='Choose a product from the dropdown first.';return;}
+ selectedSkus.add(sku);
+ const p=products.find(x=>x.sku===sku);
+ if(status&&p)status.textContent=`Added to queue: ${p.title} (${p.sku}) · MAP ${money(p.map)}`;
+ renderProducts();
+}
+function toggleProduct(sku){selectedSkus.has(sku)?selectedSkus.delete(sku):selectedSkus.add(sku);renderProducts()}function selectAllVisibleProducts(){const q=(document.getElementById('productSearch')?.value||'').toLowerCase();products.filter(p=>[p.title,p.sku,p.item,p.upc].join(' ').toLowerCase().includes(q)).forEach(p=>selectedSkus.add(p.sku));renderProducts()}function clearSelectedProducts(){selectedSkus.clear();renderProducts()}function renderSelectedQueue(){const selected=products.filter(p=>selectedSkus.has(p.sku));document.getElementById('selectedCount').textContent=`${selected.length} selected`;document.getElementById('selectedQueue').innerHTML=selected.map(p=>`<div class="queueItem"><div><strong>${p.title}</strong><div class="small">SKU ${p.sku} · MAP ${money(p.map)}</div></div><button class="btn btn-sm" onclick="toggleProduct('${p.sku}')">Remove</button></div>`).join('')||'<div class="muted">No products selected.</div>'}
+function priorityScore(p){
+  let score=0;
+  if(p.has_violation_history) score+=1000;
+  if(p.is_best_seller) score+=500;
+  score+=Math.min(Number(p.units_sold||0),1000)*0.5;
+  score+=Math.min(Number(p.margin||0),500)*2;
+  return score;
+}
+function getScanProducts(){
+  const mode=document.getElementById('scanMode')?.value||'top10';
+  const sorted=[...products].sort((a,b)=>priorityScore(b)-priorityScore(a));
+  if(mode==='manual') return products.filter(p=>selectedSkus.has(p.sku));
+  if(mode==='best_selling') {
+    const best=products.filter(p=>p.is_best_seller||Number(p.units_sold||0)>0).sort((a,b)=>(Number(b.units_sold||0)-Number(a.units_sold||0))||priorityScore(b)-priorityScore(a));
+    return best.length?best:sorted.slice(0,10);
+  }
+  if(mode==='top5') return sorted.slice(0,5);
+  if(mode==='top10') return sorted.slice(0,10);
+  if(mode==='top50') return sorted.slice(0,50);
+  if(mode==='top100') return sorted.slice(0,100);
+  if(mode==='custom'){
+    const count=Math.max(1,parseInt(document.getElementById('customScanCount')?.value||'50',10));
+    return sorted.slice(0,count);
+  }
+  if(mode==='all') return sorted;
+  return products.filter(p=>selectedSkus.has(p.sku));
+}
+function updateScanModeHelp(){
+  const mode=document.getElementById('scanMode')?.value||'top10';
+  const help=document.getElementById('scanModeHelp');
+  const messages={
+    top10:'Top 10 scans the highest priority SKUs. This is the safest default for testing and saving Serper credits.',
+    best_selling:'Best Selling scans products marked as best sellers or products with units sold, sorted by units sold first.',
+    top5:'Top 5 scans only the five highest priority SKUs. Best for quick testing.',
+    manual:'Manual Selection scans only the products added to the selected queue above.',
+    top50:'Top 50 scans the highest priority SKUs based on prior violations, best seller flag, units sold, and margin.',
+    top100:'Top 100 gives broader coverage while still keeping scan time and API usage controlled.',
+    custom:'Custom lets you choose how many priority SKUs to scan from the uploaded catalog.',
+    all:'All Products scans the entire uploaded catalog. This may be slow and can use many API credits.'
+  };
+  if(help) help.textContent=messages[mode]||messages.top10;
+}
+function previewScanBatch(){
+  const batch=getScanProducts();
+  const mode=document.getElementById('scanMode')?.value||'top10';
+  const preview=document.getElementById('scanBatchPreview');
+  if(!preview) return;
+  const top=batch.slice(0,5).map(p=>`${escapeHtml(p.sku||'No SKU')} · ${escapeHtml(p.title||'Untitled')} · score ${priorityScore(p).toFixed(0)}`).join('<br>');
+  preview.innerHTML=`Mode: ${mode} · ${batch.length} product(s) selected for scan${top?'<br><br><strong>First products:</strong><br>'+top:''}`;
+}
+async function runScan(){
+  const selected=getScanProducts();
+  const mode=document.getElementById('scanMode')?.value||'top10';
+  const customCount=parseInt(document.getElementById('customScanCount')?.value||'50',10);
+  if(!selected.length){alert(mode==='selected'?'Add products to the Manual Selection queue or choose Best Selling / Top 5 / Top 10 / Top 50 / Top 100 / Custom / All scan mode.':'No products available to scan. Upload or load a catalog first.');return}
+  if(mode==='all'&&!confirm(`This will scan ${selected.length} products and may take a long time or use many API credits. Continue?`)){return}
+  document.getElementById('scanSummary').textContent=`Running ${mode.replace('_',' ')} scan for ${selected.length} product(s). This may take a while depending on product count and links.`;
+  document.getElementById('scanResults').innerHTML='<tr><td colspan="11">Scanning live web results...</td></tr>';
+  try{
+    const res=await fetch('/api/scan',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({products:selected,max_results_per_product:8,demo_mode:false,scan_mode:mode,custom_count:customCount})
+    });
+    if(!res.ok){throw new Error(await res.text())}
+    const data=await res.json();
+    scanResults=(data.results||[]).map((r,i)=>({...r,id:r.id||('LIVE-'+Date.now()+'-'+i),approved:false,rejected:false}));
+    renderScanResults(data);
+    renderOverview();
+  }catch(err){
+    document.getElementById('scanSummary').textContent='Scan failed. Check that the backend is running and SERPER_API_KEY is set in your .env file.';
+    document.getElementById('scanResults').innerHTML=`<tr><td colspan="11">${escapeHtml(err.message)}</td></tr>`;
+  }
+}
+function visibleViolations(){return scanResults.filter(r=>r.status==='MAP Violation');}
+function groupKey(r,type){
+  if(type==='item') return String(r.sku||r.productTitle||'Unknown item').toLowerCase();
+  return String(r.sellerDomain||r.seller||r.sellerUrl||'Unknown seller').toLowerCase();
+}
+function groupLabel(items,type){
+  const r=items[0]||{};
+  return type==='item' ? `${r.productTitle||'Unknown product'}${r.sku?' · '+r.sku:''}` : (r.sellerDomain||r.seller||'Unknown seller');
+}
+function getGroups(type){
+  const groups={};
+  visibleViolations().forEach(r=>{const k=groupKey(r,type);if(!groups[k])groups[k]=[];groups[k].push(r);});
+  return Object.entries(groups).map(([key,items])=>({key,items,label:groupLabel(items,type)})).sort((a,b)=>b.items.length-a.items.length || a.label.localeCompare(b.label));
+}
+function groupIsSelected(type,key){const items=getGroups(type).find(g=>g.key===key)?.items||[];return items.length>0 && items.every(r=>selectedResults.has(r.id));}
+function toggleResultGroup(type,key){const group=getGroups(type).find(g=>g.key===key);if(!group)return;const allSelected=group.items.every(r=>selectedResults.has(r.id));group.items.forEach(r=>allSelected?selectedResults.delete(r.id):selectedResults.add(r.id));renderScanResults();}
+function approveGroup(type,key){const group=getGroups(type).find(g=>g.key===key);if(!group)return;group.items.forEach(r=>selectedResults.add(r.id));approveSelectedResults(type==='seller'?'seller group':'item group');}
+function rejectGroup(type,key){const group=getGroups(type).find(g=>g.key===key);if(!group)return;group.items.forEach(r=>{r.rejected=true;r.approved=false;selectedResults.delete(r.id)});renderScanResults();renderOverview();}
+function renderGroupedResults(type){
+  const groups=getGroups(type);
+  if(!groups.length)return '<tr><td colspan="11">No MAP violators found. Compliant sellers are hidden.</td></tr>';
+  return groups.map(g=>{
+    const biggestGap=Math.min(...g.items.map(r=>Number(r.difference ?? (r.foundPrice-r.mapPrice))));
+    const lowestPrice=Math.min(...g.items.map(r=>Number(r.foundPrice||0)).filter(v=>v>0));
+    const sample=g.items[0];
+    const detailRows=g.items.map(r=>`<tr><td>${escapeHtml(r.productTitle)}</td><td>${escapeHtml(r.sku||'')}</td><td><a href="${r.listingUrl}" target="_blank">${escapeHtml(r.listingTitle||r.listingUrl)}</a></td><td>${money(r.foundPrice)}</td><td>${money(r.mapPrice)}</td><td>${money(r.difference ?? (r.foundPrice-r.mapPrice))}</td><td>${escapeHtml(r.priceSource||'')}</td></tr>`).join('');
+    const sellerCell=type==='seller'?`<a href="${sample.sellerUrl}" target="_blank" onclick="event.stopPropagation()">${escapeHtml(g.label)}</a>`:escapeHtml(sample.seller||sample.sellerDomain||'');
+    const productCell=type==='item'?escapeHtml(g.label):`${g.items.length} violating item${g.items.length===1?'':'s'}`;
+    return `<tr>
+      <td><input type="checkbox" ${groupIsSelected(type,g.key)?'checked':''} onchange="toggleResultGroup('${type}','${g.key.replaceAll("'","\\'")}')"></td>
+      <td><strong>${productCell}</strong><div class="small">Click details below to review listings</div></td>
+      <td>${type==='item'?escapeHtml(sample.sku||''):'Multiple'}</td>
+      <td>${type==='seller'?'Grouped by seller':'Grouped by item'}</td>
+      <td>${sellerCell}</td>
+      <td><details><summary>${g.items.length} violation${g.items.length===1?'':'s'} · view details</summary><div class="tableWrap" style="margin-top:8px"><table><thead><tr><th>Product</th><th>SKU</th><th>Listing</th><th>Found</th><th>MAP</th><th>Diff</th><th>Price Source</th></tr></thead><tbody>${detailRows}</tbody></table></div></details></td>
+      <td>${Number.isFinite(lowestPrice)?money(lowestPrice):'—'}</td>
+      <td>—</td>
+      <td>${money(biggestGap)}</td>
+      <td>${badge('MAP Violation')}</td>
+      <td><button class="btn btn-sm btn-primary" onclick="approveGroup('${type}','${g.key.replaceAll("'","\\'")}')">Approve Group</button> <button class="btn btn-sm" onclick="rejectGroup('${type}','${g.key.replaceAll("'","\\'")}')">Reject Group</button></td>
+    </tr>`;
+  }).join('');
+}
+function renderFlatResults(visible){return visible.map(r=>`<tr><td><input type="checkbox" ${selectedResults.has(r.id)?'checked':''} onchange="toggleResult('${r.id}')"></td><td>${r.productTitle}</td><td>${r.sku}</td><td>${r.source}</td><td><a href="${r.sellerUrl}" target="_blank" onclick="event.stopPropagation()">${r.seller}</a></td><td><a href="${r.listingUrl}" target="_blank" onclick="event.stopPropagation()">${r.listingTitle}</a></td><td>${r.foundPrice==null?'—':money(r.foundPrice)}</td><td>${money(r.mapPrice)}</td><td>${r.foundPrice==null?'—':money(r.foundPrice-r.mapPrice)}</td><td>${r.approved?badge('Approved'):r.rejected?badge('Rejected'):badge(r.status)}</td><td><button class="btn btn-sm" onclick="approveOne('${r.id}')">Approve</button> <button class="btn btn-sm" onclick="rejectOne('${r.id}')">Reject</button></td></tr>`).join('')||'<tr><td colspan="11">No MAP violators found. Compliant sellers are hidden.</td></tr>';}
+function renderScanResults(serverSummary){
+  const total=serverSummary?.listingsChecked ?? scanResults.length;
+  const visible=visibleViolations();
+  const viol=serverSummary?.violatorCount ?? visible.length;
+  const mode=serverSummary?.mode?serverSummary.mode.toUpperCase():'LIVE';
+  const sellerCount=new Set(visible.map(r=>r.sellerDomain||r.seller||r.sellerUrl)).size;
+  document.getElementById('scanSummary').textContent=`${mode} scan · ${serverSummary?.productsSelectedForScan || new Set(scanResults.map(r=>r.sku)).size} product(s) scanned · ${new Set(visible.map(r=>r.sku)).size} product(s) with violations · ${sellerCount} seller(s) · ${total} listings checked · ${viol} MAP violators found · duplicates/compliant sellers hidden`;
+  const groupBy=document.getElementById('scanGroupBy')?.value||'seller';
+  document.getElementById('scanResults').innerHTML=groupBy==='all'?renderFlatResults(visible):renderGroupedResults(groupBy);
+  renderMetrics();
+}
+function toggleResult(id){selectedResults.has(id)?selectedResults.delete(id):selectedResults.add(id)}
+function selectAllViolations(){visibleViolations().filter(r=>!r.approved&&!r.rejected).forEach(r=>selectedResults.add(r.id));renderScanResults()}
+function approveOne(id){selectedResults=new Set([id]);approveSelectedResults('manual')}
+function rejectOne(id){const r=scanResults.find(x=>x.id===id);if(r){r.rejected=true;r.approved=false;selectedResults.delete(id)}renderScanResults();renderOverview()}
+function approveSelectedResults(type='batch'){
+  const items=scanResults.filter(r=>selectedResults.has(r.id)&&r.status==='MAP Violation'&&!r.rejected);
+  items.forEach(r=>{
+    r.approved=true;
+    const existing=cases.find(c=>c.seller===r.seller&&c.status!=='resolved');
+    if(existing){
+      if(!existing.violations)existing.violations=[];
+      if(!existing.violations.some(v=>v.sku===r.sku&&v.listingUrl===r.listingUrl)){existing.violations.push(r)}
+      if(!existing.sellerEmail && r.sellerEmail) existing.sellerEmail=r.sellerEmail;
+      if(!existing.sellerPhone && r.sellerPhone) existing.sellerPhone=r.sellerPhone;
+      if(!existing.contactUrl && r.contactUrl) existing.contactUrl=r.contactUrl;
+      if(!existing.contactSource && r.contactSource) existing.contactSource=r.contactSource;
+      existing.lastActivityAt=today.toISOString().slice(0,10);
+      existing.timeline.push({type:'Listing added',note:`${r.productTitle} approved by ${type}`,at:today.toISOString().slice(0,10)})
+    }else{
+      const priorCount=cases.filter(c=>c.seller===r.seller).length;
+      cases.push({id:'CASE-'+(1000+cases.length+1),seller:r.seller,sellerUrl:r.sellerUrl,sellerEmail:r.sellerEmail||'',sellerPhone:r.sellerPhone||'',sellerEmails:r.sellerEmails||[],sellerPhones:r.sellerPhones||[],contactUrl:r.contactUrl||r.sellerUrl,contactSource:r.contactSource||'not found',productTitle:r.productTitle,sku:r.sku,mapPrice:r.mapPrice,foundPrice:r.foundPrice,listingUrl:r.listingUrl,violations:[r],status:'open',createdAt:today.toISOString().slice(0,10),lastActivityAt:today.toISOString().slice(0,10),repeatCount:priorCount+1,timeline:[{type:'Case created',note:`Approved MAP violation by ${type}${priorCount>0?' · repeat offender ('+priorCount+' prior)':''}`,at:today.toISOString().slice(0,10)}]})
+    }
+  });
+  selectedResults.clear();renderScanResults();renderCases();renderContactDetails();renderOverview();alert(`${items.length} violation(s) approved into Cases.`)
+}
+function rejectSelectedResults(){scanResults.filter(r=>selectedResults.has(r.id)).forEach(r=>{r.rejected=true;r.approved=false});selectedResults.clear();renderScanResults();renderOverview()}
+
+
+function goToCases(filter){
+  showTab('cases');
+  currentCaseFilter = filter;
+  renderCases();
+}
+
+function goToPendingReview(){
+  showTab('productscan');
+
+  setTimeout(() => {
+    const el = document.getElementById('scanSummary');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 200);
+}
+
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeCaseDrawer();}});
+setInterval(()=>document.getElementById('clock').textContent=new Date().toLocaleString(),1000);seedProducts();renderProducts();updateScanModeHelp();updateCaseSlaStatuses();renderOverview();
+
+
+// FINAL OVERRIDE: make seller contact details always visible at top of case drawer
+function showCaseDetail(id){
+  const c=cases.find(x=>x.id===id);
+  if(!c){alert('Case not found');return}
+  activeCaseId=id;
+  ensureContactSteps(c);
+  updateCaseSlaStatuses();
+  const email=getSellerEmail(c);
+  const phone=getSellerPhone(c);
+  const contactUrl=getSellerContactUrl(c);
+  const source=c.contactSource || (contactUrl ? 'Seller website / contact page' : 'Not found');
+  document.getElementById('drawerTitle').textContent=`${c.id} · ${c.seller}`;
+  document.getElementById('drawerSubtitle').textContent=`${c.productTitle} · ${c.sku}`;
+  document.getElementById('caseDrawer').classList.add('active');
+  document.getElementById('caseOverlay').classList.add('active');
+  const breach=c.slaStatus==='Breached'?`<div class="warning">This case is past the 5-day SLA and needs escalation.</div>`:'';
+  const contactBlock=`
+    <div class="panel" style="border:2px solid var(--ink); margin-top:0;">
+      <div class="panel-head"><strong>Seller Contact Details</strong><span class="small">Use these for outreach. Best-effort discovery from seller website.</span></div>
+      <div class="panel-body">
+        <div class="detailGrid">
+          <div class="detailBox"><strong>Email</strong><br>${email?`<a href="mailto:${email}">${escapeHtml(email)}</a>`:'Not found'}</div>
+          <div class="detailBox"><strong>Phone</strong><br>${phone?`<a href="tel:${phone.replace(/[^0-9+]/g,'')}">${escapeHtml(phone)}</a>`:'Not found'}</div>
+          <div class="detailBox"><strong>Contact Page</strong><br>${contactUrl?`<a href="${contactUrl}" target="_blank">Open contact page</a>`:'Not found'}</div>
+          <div class="detailBox"><strong>Source</strong><br>${escapeHtml(source)}</div>
+        </div>
+        <div class="small" style="margin-top:10px">If email or phone is not found, use the contact page link or add details manually in Contact Notes.</div>
+      </div>
+    </div>`;
+  document.getElementById('caseDetail').innerHTML=`${breach}${contactBlock}<div class="detailGrid"><div class="detailBox"><strong>Created</strong><br>${c.createdAt}</div><div class="detailBox"><strong>Days Open</strong><br>${c.daysOpen}</div><div class="detailBox"><strong>SLA Due</strong><br>${c.slaDueDate}</div><div class="detailBox"><strong>Contact Stage</strong><br>${badge(getContactStage(c))}</div><div class="detailBox"><strong>Reply Status</strong><br>${getReplySummary(c)}</div></div><div class="sectionTitle">Contact Tracker + Email Templates</div><div class="small" style="margin-bottom:10px">Each contact has its own editable email template, sent status, phone-call checkbox, phone outcome, and notes.</div><div class="contactGrid">${renderContactSteps(c)}</div><div class="sectionTitle">Email & Reply Records</div><div class="small" style="margin-bottom:10px">Every sent email and seller reply is recorded here.</div><div class="tableWrap">${renderEmailReplyRecords(c)}</div><div class="sectionTitle">Timeline</div><div class="timeline">${c.timeline.map(t=>`<div><strong>${t.type}</strong><br><span class="small">${t.at} · ${escapeHtml(t.note)}</span></div>`).join('')}</div>`;
+}
+
+</script>
+</body>
+</html>
